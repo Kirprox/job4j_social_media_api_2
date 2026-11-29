@@ -59,4 +59,20 @@ class OfferFriendshipRepositoryTest extends PostgreSqlIntegrationTest {
         assertThat(stored).usingRecursiveComparison().isEqualTo(expected);
         assertThat(repository.findById(secondId)).isEmpty();
     }
+
+    @Test
+    void whenOnlyForwardOfferExistsThenReversePairIsEmpty() {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.randomUUID();
+        var id = UUID.randomUUID();
+        var now = Instant.parse("2026-09-22T10:15:00Z");
+
+        repository.create(id, fromUserId, toUserId, now);
+
+        var forvardOffer = repository.findByFromUserIdAndToUserId(fromUserId, toUserId);
+        assertThat(forvardOffer).isPresent();
+
+        var reverseOffer = repository.findByFromUserIdAndToUserId(toUserId, fromUserId);
+        assertThat(reverseOffer).isEmpty();
+    }
 }
