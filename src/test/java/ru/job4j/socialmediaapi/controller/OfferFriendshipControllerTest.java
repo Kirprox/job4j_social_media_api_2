@@ -27,6 +27,9 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
     private MockMvc mockMvc;
 
     @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+    @Autowired
     private OfferFriendshipRepository repository;
 
     @Test
@@ -69,5 +72,30 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
                 .content("""
                         {"fromUserId": "%s", "toUserId": "%s"}
                         """.formatted(fromUserId, toUserId)));
+    }
+
+    @Test
+    @DisplayName("Отправка предложения дружбы после отклонения возвращает 409")
+    void whenSendingOfferAfterRejectionThenReturnConflict() throws Exception {
+        var fromUserId = UUID.randomUUID();
+        var toUserId = UUID.randomUUID();
+
+        createOffer(fromUserId, toUserId)
+                .andExpect(status().isCreated());
+
+        int updatedRows = jdbcTemplate.update("""
+                UPDATE offer_friendships
+                SET status = 'REJECTED'
+                WHERE from_user_id = ? AND to_user_id = ?
+                """, fromUserId, toUserId);
+        assertThat(updatedRows).isEqualTo(1);
+
+        createOffer(fromUserId, toUserId)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("FRIEND_REQUEST_REJECTED"));
+
+        var stored = repository.findByFromUserIdAndToUserId(fromUserId, toUserId)
+                .orElseThrow();
+        assertThat(stored.getStatus()).isEqualTo(OfferFriendshipStatus.REJECTED);
     }
 }
