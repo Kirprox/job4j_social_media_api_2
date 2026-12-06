@@ -14,7 +14,8 @@ import ru.job4j.socialmediaapi.support.PostgreSqlIntegrationTest;
 import java.time.Instant;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -36,10 +37,10 @@ class FriendshipRepositoryTest extends PostgreSqlIntegrationTest {
         var stored = repository.findFriendIds(firstUser, pageable);
         var storedRev = repository.findFriendIds(secondUser, pageable);
 
-        assertEquals(1, stored.getNumberOfElements());
-        assertEquals(secondUser, stored.getContent().getFirst());
+        assertThat(stored.getNumberOfElements()).isEqualTo(1);
+        assertThat(stored.getContent().getFirst()).isEqualTo(secondUser);
 
-        assertEquals(1, storedRev.getNumberOfElements());
-        assertEquals(firstUser, storedRev.getContent().getFirst());
+        assertThat(storedRev.getNumberOfElements()).isEqualTo(1);
+        assertThat(storedRev.getContent().getFirst()).isEqualTo(firstUser);
     }
 }

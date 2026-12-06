@@ -14,7 +14,8 @@ import ru.job4j.socialmediaapi.support.PostgreSqlIntegrationTest;
 import java.time.Instant;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.*;
+
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -31,7 +32,7 @@ class SubscriptionRepositoryTest extends PostgreSqlIntegrationTest {
         var firstUser = UUID.randomUUID();
         var secondUser = UUID.randomUUID();
         var now = Instant.parse("2026-09-22T10:15:00Z");
-            repository.create(id, firstUser, secondUser, now);
+        repository.create(id, firstUser, secondUser, now);
 
         Pageable pageable = PageRequest.of(0, 1);
         var stored = repository
@@ -40,8 +41,8 @@ class SubscriptionRepositoryTest extends PostgreSqlIntegrationTest {
         var storedRev = repository
                 .findByFollowedIdOrderByCreatedAtDescIdDesc(firstUser, pageable);
 
-        assertEquals(1, stored.getNumberOfElements());
-        assertEquals(firstUser, stored.getContent().getFirst().getFollowerId());
-        assertEquals(0, storedRev.getNumberOfElements());
+        assertThat(stored.getNumberOfElements()).isEqualTo(1);
+        assertThat(stored.getContent().getFirst().getFollowerId()).isEqualTo(firstUser);
+        assertThat(storedRev.getNumberOfElements()).isEqualTo(0);
     }
 }
