@@ -51,6 +51,6 @@ public class PostEntity {
 
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hashCode(id);
     }
 }
