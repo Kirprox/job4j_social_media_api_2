@@ -43,6 +43,6 @@ public class FriendshipEntity {
 
     @Override
     public int hashCode() {
-        return 0;
+        return Objects.hashCode(id);
     }
 }

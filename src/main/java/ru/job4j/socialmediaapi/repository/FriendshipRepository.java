@@ -14,10 +14,10 @@ public interface FriendshipRepository
         extends JpaRepository<FriendshipEntity, UUID> {
 
     @Query("""
-            select case when f.firstUserId = :userId then f.secondUserId else f.firstUserId end
-            from FriendshipEntity f
-            where f.firstUserId = :userId or f.secondUserId = :userId
-            order by f.createdAt desc, f.id desc
+            SELECT CASE WHEN f.firstUserId = :userId THEN f.secondUserId ELSE f.firstUserId END
+            FROM FriendshipEntity f
+            WHERE f.firstUserId = :userId OR f.secondUserId = :userId
+            ORDER BY f.createdAt DESC, f.id DESC
             """)
     Slice<UUID> findFriendIds(@Param("userId") UUID userId, Pageable pageable);
 
