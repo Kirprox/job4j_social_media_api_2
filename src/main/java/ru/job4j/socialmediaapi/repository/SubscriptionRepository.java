@@ -21,15 +21,15 @@ public interface SubscriptionRepository
     @Modifying
     @Query(value = """
             INSERT INTO subscriptions (
-                id, from_user_id, to_user_id, created_at, updated_at
+                id, follower_id, followed_id, created_at, updated_at
             )
-            VALUES (:id, :fromUserId, :toUserId, :now, :now)
-            ON CONFLICT (from_user_id, to_user_id) DO NOTHING
+            VALUES (:id, :follower_id, :followed_id, :now, :now)
+            ON CONFLICT (follower_id, followed_id) DO NOTHING
             """, nativeQuery = true)
     int create(
             @Param("id") UUID id,
-            @Param("fromUserId") UUID fromUserId,
-            @Param("toUserId") UUID toUserId,
+            @Param("follower_id") UUID fromUserId,
+            @Param("followed_id") UUID toUserId,
             @Param("now") Instant now
     );
 }

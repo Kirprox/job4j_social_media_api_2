@@ -20,10 +20,10 @@ public class SubscriptionEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "from_user_id", nullable = false)
+    @Column(name = "follower_id", nullable = false)
     private UUID followerId;
 
-    @Column(name = "to_user_id", nullable = false)
+    @Column(name = "followed_id", nullable = false)
     private UUID followedId;
 
     @Column(name = "created_at", nullable = false)
