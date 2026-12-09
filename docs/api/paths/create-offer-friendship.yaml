@@ -1,5 +1,8 @@
 post:
   summary: Создать предложение дружбы
+  tags:
+    - Friendship
+  operationId: createOfferFriendship
   requestBody:
     required: true
     content:
@@ -11,13 +14,13 @@ post:
             - toUserId
           properties:
             fromUserId:
-              type: integer
-              format: int64
-              example: 1
+              type: string
+              format: uuid
+              example: '550e8400-e29b-41d4-a716-446655440000'
             toUserId:
-              type: integer
-              format: int64
-              example: 2
+              type: string
+              format: uuid
+              example: '550e8400-e29b-41d4-a716-446655440000'
   responses:
     '201':
       description: Предложение дружбы создано
@@ -33,17 +36,17 @@ post:
               - createdAt
             properties:
               id:
-                type: integer
-                format: int64
-                example: 10
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
               fromUserId:
-                type: integer
-                format: int64
-                example: 1
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
               toUserId:
-                type: integer
-                format: int64
-                example: 2
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
               status:
                 type: string
                 enum: [ PENDING, ACCEPTED, REJECTED ]
