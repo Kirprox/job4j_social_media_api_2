@@ -1,5 +1,6 @@
 package ru.job4j.socialmediaapi.controller;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import ru.job4j.socialmediaapi.domain.OfferFriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
 import ru.job4j.socialmediaapi.support.PostgreSqlIntegrationTest;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +47,11 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
                 .andExpect(jsonPath("$.fromUserId").value(fromUserId.toString()))
                 .andExpect(jsonPath("$.toUserId").value(toUserId.toString()))
                 .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.createdAt").value(created.getCreatedAt().toString()));
+                .andExpect(result -> {
+                    String createdAt = JsonPath.read(
+                            result.getResponse().getContentAsString(), "$.createdAt");
+                    assertThat(Instant.parse(createdAt)).isEqualTo(created.getCreatedAt());
+                });
 
         createOffer(fromUserId, toUserId)
                 .andExpect(status().isNoContent())
