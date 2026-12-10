@@ -55,6 +55,19 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
     }
 
     @Test
+    @DisplayName("Создание без to_user_id возвращает 400")
+    void whenCreateWithoutToUserthenReturnBadRequest() throws Exception {
+        var userId = UUID.randomUUID();
+        var request = post("/api/offer-friendships/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                {"fromUserId": "%s"}
+                """.formatted(userId));
+        mockMvc.perform(request)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Заявка самому себе возвращает 409 и не сохраняется")
     void whenCreateOfferToSelfThenRejectWithoutSaving() throws Exception {
         var userId = UUID.randomUUID();
