@@ -67,9 +67,23 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
         var request = post("/api/offer-friendships/create")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                {"fromUserId": "%s"}
-                """.formatted(userId));
+                        {"fromUserId": "%s"}
+                        """.formatted(userId));
         mockMvc.perform(request)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("отправка некорректного JSON возвращает 400")
+    void whenSendBrakeJsonThenReturnBadRequest() throws Exception {
+        var request = post("/api/offer-friendships/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"fromUserId":}
+                        """);
+        mockMvc.perform(request)
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("MALFORMED_JSON"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -83,14 +97,6 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
                 .andExpect(jsonPath("$.code").value("SELF_FRIEND_REQUEST"));
 
         assertThat(repository.findByFromUserIdAndToUserId(userId, userId)).isEmpty();
-    }
-
-    private ResultActions createOffer(UUID fromUserId, UUID toUserId) throws Exception {
-        return mockMvc.perform(post("/api/offer-friendships/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                        {"fromUserId": "%s", "toUserId": "%s"}
-                        """.formatted(fromUserId, toUserId)));
     }
 
     @Test
@@ -116,5 +122,13 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
         var stored = repository.findByFromUserIdAndToUserId(fromUserId, toUserId)
                 .orElseThrow();
         assertThat(stored.getStatus()).isEqualTo(OfferFriendshipStatus.REJECTED);
+    }
+
+    private ResultActions createOffer(UUID fromUserId, UUID toUserId) throws Exception {
+        return mockMvc.perform(post("/api/offer-friendships/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"fromUserId": "%s", "toUserId": "%s"}
+                        """.formatted(fromUserId, toUserId)));
     }
 }
