@@ -58,21 +58,25 @@ post:
     '204':
       description: Предложение уже создано или дружба уже существует
     '400':
-      description: Некорректные входные данные
+      description: Некорректный запрос
       content:
-        application/json:
+        application/problem+json:
           schema:
-            type: object
-            required:
-              - code
-              - message
-            properties:
-              code:
-                type: string
-                example: INVALID_INPUT_DATA
-              message:
-                type: string
-                example: Некорректные входные данные
+            $ref: '../openapi.yaml#/components/schemas/ApiErrorResponse'
+          examples:
+            malformedJson:
+              value:
+                status: 400
+                detail: Не удалось прочитать JSON запроса.
+                code: MALFORMED_JSON
+            validationError:
+              value:
+                status: 400
+                detail: Запрос не прошёл валидацию.
+                code: VALIDATION_ERROR
+                violations:
+                  - field: toUserId
+                    message: Поле обязательно
     '404':
       description: Пользователь не найден
       content:
@@ -90,18 +94,19 @@ post:
                 type: string
                 example: Пользователь с указанным ID не найден
     '409':
-      description: Предложение дружбы уже отклонено
+      description: Конфликт при содании заявки
       content:
-        application/json:
+        application/problem+json:
           schema:
-            type: object
-            required:
-              - code
-              - message
-            properties:
-              code:
-                type: string
-                example: OFFER_FRIENDSHIP_ALREADY_REJECTED
-              message:
-                type: string
-                example: Отклонённое предложение дружбы нельзя создать повторно
+            $ref: '../openapi.yaml#/components/schemas/ApiErrorResponse'
+          examples:
+            selfFriendRequest:
+              value:
+                status: 409
+                detail: Нельзя отправить запрос дружбы самому себе.
+                code: SELF_FRIEND_REQUEST
+            friendRequestRejected:
+              value:
+                status: 409
+                detail: заявка уже была отклонена.
+                code: FRIEND_REQUEST_REJECTED

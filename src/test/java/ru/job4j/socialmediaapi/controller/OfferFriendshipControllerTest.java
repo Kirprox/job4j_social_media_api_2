@@ -70,7 +70,9 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
                         {"fromUserId": "%s"}
                         """.formatted(userId));
         mockMvc.perform(request)
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.violations[0].field").value("toUserId"));
     }
 
     @Test
