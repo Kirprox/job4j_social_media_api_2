@@ -10,14 +10,15 @@ import ru.job4j.socialmedia.controller.dto.CreateOfferFriendship201Response;
 import ru.job4j.socialmedia.controller.dto.CreateOfferFriendshipRequest;
 import ru.job4j.socialmediaapi.service.OfferFriendshipService;
 
-import java.time.ZoneOffset;
-
 @RestController
 public class OfferFriendshipController implements FriendshipApi {
     private final OfferFriendshipService service;
+    private final OfferFriendshipPresenter offerFriendshipPresenter;
 
-    public OfferFriendshipController(OfferFriendshipService service) {
+    public OfferFriendshipController(OfferFriendshipService service,
+                                     OfferFriendshipPresenter offerFriendshipPresenter) {
         this.service = service;
+        this.offerFriendshipPresenter = offerFriendshipPresenter;
     }
 
     @Override
@@ -27,13 +28,7 @@ public class OfferFriendshipController implements FriendshipApi {
                 request.getFromUserId(), request.getToUserId());
 
         return service.createOfferFriendship(serviceRequest)
-                .map(created -> new CreateOfferFriendship201Response()
-                        .id(created.id())
-                        .fromUserId(created.fromUserId())
-                        .toUserId(created.toUserId())
-                        .status(CreateOfferFriendship201Response.StatusEnum
-                                .fromValue(created.status().name()))
-                        .createdAt(created.createdAt().atOffset(ZoneOffset.UTC)))
+                .map(offerFriendshipPresenter::present)
                 .map(response -> ResponseEntity.status(HttpStatus.CREATED).body(response))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
