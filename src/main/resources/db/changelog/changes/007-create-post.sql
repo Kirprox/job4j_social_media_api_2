@@ -5,8 +5,8 @@ CREATE TABLE posts
 (
     id         UUID PRIMARY KEY,
     author_id  UUID         NOT NULL,
-    title      VARCHAR(16)  NOT NULL,
-    content    VARCHAR(100) NOT NULL,
+    title      VARCHAR(200)  NOT NULL,
+    content    VARCHAR(5000) NOT NULL,
     status     VARCHAR(16)  NOT NULL,
     created_at TIMESTAMPTZ  NOT NULL,
     updated_at TIMESTAMPTZ  NOT NULL,

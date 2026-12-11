@@ -15,7 +15,7 @@ import java.util.UUID;
 @Table(name = "posts")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PACKAGE)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class PostEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

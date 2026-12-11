@@ -6,6 +6,8 @@ info:
 tags:
     - name: Friendship
       description: Управление заявками в друзья
+    - name: Posts
+      description: Управление публикациями
 
 paths:
   /api/offer-friendships/create:
@@ -24,6 +26,10 @@ paths:
     $ref: './paths/get-followers.yaml'
   /api/subscribes:
     $ref: './paths/get-subscribes.yaml'
+  /api/posts:
+    $ref: './paths/posts/create.yaml'
+  /api/posts/{postId}:
+    $ref: './paths/posts/by-id.yaml'
 
 components:
   schemas:
@@ -34,6 +40,7 @@ components:
         - FRIEND_REQUEST_REJECTED
         - MALFORMED_JSON
         - VALIDATION_ERROR
+        - POST_NOT_FOUND
     ApiErrorResponse:
       type: object
       required: [status, detail, code]
@@ -58,4 +65,23 @@ components:
                 type: string
               message:
                 type: string
-
+    PostResponse:
+      type: object
+      required: [ id, authorId, title, content, status, createdAt ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        status:
+          type: string
+          enum: [ PUBLISHED ]
+        createdAt:
+          type: string
+          format: date-time
