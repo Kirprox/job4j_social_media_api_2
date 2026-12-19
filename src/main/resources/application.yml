@@ -11,4 +11,7 @@ spring:
 
 springdoc:
   swagger-ui:
-    url: /openapi-bundled.yaml
+    path: /swagger-ui.html
+    url: /openapi/openapi.yaml
+    disable-swagger-default-url: true
+    try-it-out-enabled: true

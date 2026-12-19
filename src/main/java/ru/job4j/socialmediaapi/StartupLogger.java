@@ -18,5 +18,7 @@ public class StartupLogger {
 
         LOG.info("Application is ready!");
         LOG.info("API: http://localhost:{}/api/ping", port);
+        LOG.info("http://localhost:8080/swagger-ui.html");
+
     }
 }
