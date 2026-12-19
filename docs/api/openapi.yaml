@@ -8,6 +8,8 @@ tags:
       description: Управление заявками в друзья
     - name: Posts
       description: Управление публикациями
+    - name: Feed
+      description: Управление лентой
 
 paths:
   /api/offer-friendships/create:
@@ -30,6 +32,8 @@ paths:
     $ref: './paths/posts/create.yaml'
   /api/posts/{postId}:
     $ref: './paths/posts/by-id.yaml'
+  /api/feed:
+    $ref: './paths/feed/get.yaml'
 
 components:
   schemas:
@@ -85,3 +89,20 @@ components:
         createdAt:
           type: string
           format: date-time
+    FeedResponse:
+      type: object
+      required: [ items, page, size ]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostResponse'
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100

@@ -7,11 +7,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 import ru.job4j.socialmedia.controller.api.PostsApi;
 import ru.job4j.socialmedia.controller.dto.CreatePostRequest;
 import ru.job4j.socialmedia.controller.dto.PostResponse;
-import ru.job4j.socialmediaapi.repository.PostEntity;
+import ru.job4j.socialmediaapi.controller.presenter.PostPresenter;
 import ru.job4j.socialmediaapi.service.CurrentUserProvider;
 import ru.job4j.socialmediaapi.service.PostService;
 
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 @RestController
@@ -19,10 +18,13 @@ import java.util.UUID;
 public class PostController implements PostsApi {
     private final PostService postService;
     private final CurrentUserProvider currentUserProvider;
+    private final PostPresenter postPresenter;
 
-    public PostController(CurrentUserProvider currentUserProvider, PostService postService) {
+    public PostController(CurrentUserProvider currentUserProvider,
+                          PostService postService, PostPresenter postPresenter) {
         this.currentUserProvider = currentUserProvider;
         this.postService = postService;
+        this.postPresenter = postPresenter;
     }
 
     @Override
@@ -30,22 +32,12 @@ public class PostController implements PostsApi {
         var post = postService.createPost(
                 currentUserProvider.currentUserId(), request.getTitle(), request.getContent());
         var location = UriComponentsBuilder.fromPath(PATH_GET_POST).buildAndExpand(post.getId()).toUri();
-        return ResponseEntity.created(location).body(toResponse(post));
+        return ResponseEntity.created(location).body(postPresenter.present(post));
     }
 
     @Override
     public ResponseEntity<PostResponse> getPost(UUID postId) {
         var post = postService.getPublishedPost(postId);
-        return ResponseEntity.ok(toResponse(post));
-    }
-
-    private PostResponse toResponse(PostEntity post) {
-        return new PostResponse()
-                .id(post.getId())
-                .authorId(post.getAuthorId())
-                .title(post.getTitle())
-                .content(post.getContent())
-                .status(PostResponse.StatusEnum.fromValue(post.getStatus().name()))
-                .createdAt(post.getCreatedAt().atOffset(ZoneOffset.UTC));
+        return ResponseEntity.ok(postPresenter.present(post));
     }
 }

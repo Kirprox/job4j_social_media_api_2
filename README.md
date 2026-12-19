@@ -49,6 +49,12 @@ docker compose up -d
 .\mvnw.cmd spring-boot:run
 ```
 
+Сгенерировать классы на основе Open API
+```powershell
+./mvnw generate-sources
+```
+
+
 #### Linux и macOS
 
 Создать `.env` из примера:

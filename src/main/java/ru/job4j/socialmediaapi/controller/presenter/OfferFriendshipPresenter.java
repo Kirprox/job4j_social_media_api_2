@@ -1,4 +1,4 @@
-package ru.job4j.socialmediaapi.controller;
+package ru.job4j.socialmediaapi.controller.presenter;
 
 import org.springframework.stereotype.Component;
 import ru.job4j.socialmedia.controller.dto.CreateOfferFriendship201Response;
