@@ -1,0 +1,38 @@
+post:
+  summary: Создать публикацию
+  tags:
+    - Posts
+  operationId: createPost
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - title
+            - content
+          properties:
+            title:
+              type: string
+              minLength: 1
+              maxLength: 200
+              example: 'testTitle'
+            content:
+              type: string
+              minLength: 1
+              maxLength: 5000
+              example: 'TestContent'
+  responses:
+    '201':
+      description: Публикация успешно создана
+      headers:
+        Location:
+          description: Адрес для чтения созданной публикации
+          schema:
+            type: string
+          example: /api/posts/550e8400-e29b-41d4-a716-446655440000
+      content:
+        application/json:
+          schema:
+            $ref: '../../openapi.yaml#/components/schemas/PostResponse'

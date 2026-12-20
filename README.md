@@ -54,6 +54,23 @@ docker compose up -d
 ./mvnw generate-sources
 ```
 
+#### Генерация Java-клиента из OpenAPI в Windows
+
+Запустите Docker Desktop и откройте терминал в корне проекта. Выполните одну команду для своей оболочки.
+
+**PowerShell**
+
+```powershell
+docker run --rm -v "${PWD}:/local" openapitools/openapi-generator-cli:v7.25.0 generate -i /local/contracts/social-media-api-production/openapi.yaml -g java -o /local/generated/social-media-client "--additional-properties=library=restclient,useSpringBoot3=true,groupId=ru.job4j,artifactId=social-media-client,artifactVersion=1.0.0"
+```
+
+**Командная строка Windows (CMD)**
+
+```cmd
+docker run --rm -v "%cd%:/local" openapitools/openapi-generator-cli:v7.25.0 generate -i /local/contracts/social-media-api-production/openapi.yaml -g java -o /local/generated/social-media-client "--additional-properties=library=restclient,useSpringBoot3=true,groupId=ru.job4j,artifactId=social-media-client,artifactVersion=1.0.0"
+```
+
+Генератор сохранит клиент в папке `generated/social-media-client`.
 
 #### Linux и macOS
 

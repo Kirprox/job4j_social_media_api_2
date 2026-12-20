@@ -1,0 +1,30 @@
+get:
+  summary: Получить ленту публикаций
+  tags:
+    - Feed
+  operationId: getFeed
+  parameters:
+    - name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    - name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    '200':
+      description: Лента публикаций успешно получена
+      content:
+        application/json:
+          schema:
+            $ref: '../../openapi.yaml#/components/schemas/FeedResponse'

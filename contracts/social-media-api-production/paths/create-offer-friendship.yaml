@@ -1,0 +1,112 @@
+post:
+  summary: Создать предложение дружбы
+  tags:
+    - Friendship
+  operationId: createOfferFriendship
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - fromUserId
+            - toUserId
+          properties:
+            fromUserId:
+              type: string
+              format: uuid
+              example: '550e8400-e29b-41d4-a716-446655440000'
+            toUserId:
+              type: string
+              format: uuid
+              example: '550e8400-e29b-41d4-a716-446655440000'
+  responses:
+    '201':
+      description: Предложение дружбы создано
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - fromUserId
+              - toUserId
+              - status
+              - createdAt
+            properties:
+              id:
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
+              fromUserId:
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
+              toUserId:
+                type: string
+                format: uuid
+                example: '550e8400-e29b-41d4-a716-446655440000'
+              status:
+                type: string
+                enum: [ PENDING, ACCEPTED, REJECTED ]
+                example: PENDING
+              createdAt:
+                type: string
+                format: date-time
+                example: '2026-09-22T10:15:00Z'
+    '204':
+      description: Предложение уже создано или дружба уже существует
+    '400':
+      description: Некорректный запрос
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../openapi.yaml#/components/schemas/ApiErrorResponse'
+          examples:
+            malformedJson:
+              value:
+                status: 400
+                detail: Не удалось прочитать JSON запроса.
+                code: MALFORMED_JSON
+            validationError:
+              value:
+                status: 400
+                detail: Запрос не прошёл валидацию.
+                code: VALIDATION_ERROR
+                violations:
+                  - field: toUserId
+                    message: Поле обязательно
+    '404':
+      description: Пользователь не найден
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                example: USER_NOT_FOUND
+              message:
+                type: string
+                example: Пользователь с указанным ID не найден
+    '409':
+      description: Конфликт при содании заявки
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../openapi.yaml#/components/schemas/ApiErrorResponse'
+          examples:
+            selfFriendRequest:
+              value:
+                status: 409
+                detail: Нельзя отправить запрос дружбы самому себе.
+                code: SELF_FRIEND_REQUEST
+            friendRequestRejected:
+              value:
+                status: 409
+                detail: заявка уже была отклонена.
+                code: FRIEND_REQUEST_REJECTED
