@@ -18,6 +18,10 @@ public interface SubscriptionRepository
     Slice<SubscriptionEntity> findByFollowerIdOrderByCreatedAtDescIdDesc(
             UUID followerId, Pageable pageable);
 
+    boolean existsByFollowerIdAndFollowedId(
+            UUID followerId, UUID followedId
+    );
+
     @Modifying
     @Query(value = """
             INSERT INTO subscriptions (

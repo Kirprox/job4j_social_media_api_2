@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import ru.job4j.socialmediaapi.domain.OfferFriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
+import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
 import ru.job4j.socialmediaapi.support.PostgreSqlIntegrationTest;
 
 import java.time.Instant;
@@ -34,6 +35,9 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
     @Autowired
     private OfferFriendshipRepository repository;
 
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
+
     @Test
     @DisplayName("Создание возвращает 201, а повтор возвращает 204 и сохраняет исходную заявку")
     void whenCreateAndRepeatThenKeepOriginalPendingOffer() throws Exception {
@@ -43,6 +47,7 @@ class OfferFriendshipControllerIntegrationTest extends PostgreSqlIntegrationTest
         var response = createOffer(fromUserId, toUserId).andExpect(status().isCreated());
         var created = repository.findByFromUserIdAndToUserId(fromUserId, toUserId).orElseThrow();
         assertThat(created.getStatus()).isEqualTo(OfferFriendshipStatus.PENDING);
+        assertThat(subscriptionRepository.existsByFollowerIdAndFollowedId(fromUserId, toUserId)).isTrue();
         response.andExpect(jsonPath("$.id").value(created.getId().toString()))
                 .andExpect(jsonPath("$.fromUserId").value(fromUserId.toString()))
                 .andExpect(jsonPath("$.toUserId").value(toUserId.toString()))

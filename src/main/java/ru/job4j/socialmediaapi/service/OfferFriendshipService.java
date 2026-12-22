@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.domain.OfferFriendshipStatus;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
+import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -13,9 +14,11 @@ import java.util.UUID;
 @Service
 public class OfferFriendshipService {
     private final OfferFriendshipRepository repository;
+    private final SubscriptionRepository subscrRepository;
 
-    public OfferFriendshipService(OfferFriendshipRepository repository) {
+    public OfferFriendshipService(OfferFriendshipRepository repository, SubscriptionRepository subscrRepository) {
         this.repository = repository;
+        this.subscrRepository = subscrRepository;
     }
 
     @Transactional
@@ -37,6 +40,8 @@ public class OfferFriendshipService {
             }
             return Optional.empty();
         }
+
+        subscrRepository.create(id, fromUserId, toUserId, now);
 
         var stored = repository.findById(id).orElseThrow();
         return Optional.of(new CreateOfferFriendshipResponse(
