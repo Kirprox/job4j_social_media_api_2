@@ -23,14 +23,19 @@ class FriendshipRepositoryTest extends PostgreSqlIntegrationTest {
     @Autowired
     private FriendshipRepository repository;
 
+    @Autowired
+    private OfferFriendshipRepository offerFriendshipRepository;
+
     @Test
     @DisplayName("Друг находится с любой стороны канонической пары")
     void whenFindingFriendsThenReturnsOtherUserFromEitherSide() {
         var id = UUID.randomUUID();
+        var offerId = UUID.randomUUID();
         var firstUser = UUID.fromString("00000000-0000-0000-0000-000000000001");
         var secondUser = UUID.fromString("00000000-0000-0000-0000-000000000002");
         var now = Instant.parse("2026-09-22T10:15:00Z");
-        repository.create(id, firstUser, secondUser, now);
+        offerFriendshipRepository.create(offerId, firstUser, secondUser, now);
+        repository.create(id, secondUser, firstUser, offerId, now);
 
         Pageable pageable = PageRequest.of(0, 5);
         var stored = repository.findFriendIds(firstUser, pageable);

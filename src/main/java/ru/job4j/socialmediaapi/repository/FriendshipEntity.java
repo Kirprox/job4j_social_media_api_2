@@ -26,6 +26,10 @@ public class FriendshipEntity {
     @Column(name = "to_user_id", nullable = false)
     private UUID secondUserId;
 
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "request_id", nullable = false, unique = true)
+    private OfferFriendshipEntity request;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 

@@ -24,15 +24,16 @@ public interface FriendshipRepository
     @Modifying
     @Query(value = """
             INSERT INTO friendships (
-                id, from_user_id, to_user_id, created_at, updated_at
+                id, from_user_id, to_user_id,request_id, created_at, updated_at
             )
-            VALUES (:id, :fromUserId, :toUserId, :now, :now)
+            VALUES (:id, LEAST(:fromUserId,:toUserId), GREATEST(:fromUserId, :toUserId), :requestId, :now, :now)
             ON CONFLICT (from_user_id, to_user_id) DO NOTHING
             """, nativeQuery = true)
     int create(
             @Param("id") UUID id,
             @Param("fromUserId") UUID fromUserId,
             @Param("toUserId") UUID toUserId,
+            @Param("requestId") UUID requestId,
             @Param("now") Instant now
     );
 }

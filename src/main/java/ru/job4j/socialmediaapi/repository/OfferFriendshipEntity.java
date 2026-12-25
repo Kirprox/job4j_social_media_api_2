@@ -43,6 +43,11 @@ public class OfferFriendshipEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    public void accept(Instant now) {
+        updatedAt = now;
+        status = OfferFriendshipStatus.ACCEPTED;
+    }
+
     @Override
     public final boolean equals(Object other) {
         if (this == other) {

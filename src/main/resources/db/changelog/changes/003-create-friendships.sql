@@ -8,6 +8,8 @@ CREATE TABLE friendships
     to_user_id   UUID        NOT NULL,
     created_at   TIMESTAMPTZ NOT NULL,
     updated_at   TIMESTAMPTZ NOT NULL,
+    request_id   UUID        NOT NULL UNIQUE
+        REFERENCES offer_friendships (id),
     CONSTRAINT chk_friendships_different_users
         CHECK (from_user_id < to_user_id),
     CONSTRAINT uq_friendships_users

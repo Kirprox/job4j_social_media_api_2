@@ -3,6 +3,7 @@ package ru.job4j.socialmediaapi.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.job4j.socialmediaapi.domain.OfferFriendshipStatus;
+import ru.job4j.socialmediaapi.repository.FriendshipRepository;
 import ru.job4j.socialmediaapi.repository.OfferFriendshipRepository;
 import ru.job4j.socialmediaapi.repository.SubscriptionRepository;
 
@@ -15,10 +16,12 @@ import java.util.UUID;
 public class OfferFriendshipService {
     private final OfferFriendshipRepository repository;
     private final SubscriptionRepository subscrRepository;
+    private final FriendshipRepository friendshipRepository;
 
-    public OfferFriendshipService(OfferFriendshipRepository repository, SubscriptionRepository subscrRepository) {
+    public OfferFriendshipService(OfferFriendshipRepository repository, SubscriptionRepository subscrRepository, FriendshipRepository friendshipRepository) {
         this.repository = repository;
         this.subscrRepository = subscrRepository;
+        this.friendshipRepository = friendshipRepository;
     }
 
     @Transactional
@@ -50,6 +53,31 @@ public class OfferFriendshipService {
         ));
     }
 
+    @Transactional
+    public void acceptOfferFriendship(UUID requestId, UUID actorId) {
+        var offer = repository.findById(requestId)
+                .orElseThrow(() -> new OfferFriendshipNotFoundException());
+        if (!offer.getToUserId().equals(actorId)) {
+            throw new FriendRequestActorMismatchException();
+        }
+
+        if (offer.getStatus() == OfferFriendshipStatus.REJECTED) {
+            throw new OfferFriendshipAlreadyRejectedException();
+        }
+
+        if (offer.getStatus() == OfferFriendshipStatus.ACCEPTED) {
+            throw new OfferFriendshipAlreadyAcceptedException();
+        }
+        var now = Instant.now();
+        var directSubId = UUID.randomUUID();
+        var reverseSubId = UUID.randomUUID();
+        var friendshipId = UUID.randomUUID();
+        offer.accept(now);
+        subscrRepository.create(reverseSubId, offer.getToUserId(), offer.getFromUserId(), now);
+        subscrRepository.create(directSubId, offer.getFromUserId(), offer.getToUserId(), now);
+        friendshipRepository.create(friendshipId, offer.getFromUserId(), offer.getToUserId(), offer.getId(), now);
+    }
+
     public record CreateOfferFriendshipRequest(UUID fromUserId, UUID toUserId) {
     }
 
@@ -62,5 +90,14 @@ public class OfferFriendshipService {
     }
 
     public static class OfferFriendshipAlreadyRejectedException extends RuntimeException {
+    }
+
+    public static class OfferFriendshipNotFoundException extends RuntimeException {
+    }
+
+    public static class FriendRequestActorMismatchException extends RuntimeException {
+    }
+
+    public static class OfferFriendshipAlreadyAcceptedException extends RuntimeException {
     }
 }
